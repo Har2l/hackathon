@@ -1,0 +1,18 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<div class="card-head">
+  <h1>Customers</h1>
+  <a class="btn" href="{{ url_for('decoy.export_customers') }}">Export all (CSV)</a>
+</div>
+<section class="card">
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Policies</th><th>Balance</th></tr>
+    {% for c in customers %}
+    <tr>
+      <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.city }}</td>
+      <td>{{ c.policies|map(attribute='type')|join(', ') }}</td><td>{{ c.balance }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

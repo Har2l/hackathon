@@ -1,0 +1,23 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<h1>Backups</h1>
+<section class="card">
+  <h2>Database &amp; credential backups</h2>
+  <p class="muted">Automated nightly backups. Restricted to administrators.</p>
+  <table>
+    <tr><th>File</th><th>Created</th><th>Size</th><th></th></tr>
+    <tr>
+      <td>{{ filename }}</td>
+      <td>2026-12-01 03:00</td>
+      <td>4.2 MB</td>
+      <td><a class="btn" href="{{ url_for('decoy.download_bait') }}">Download</a></td>
+    </tr>
+    <tr>
+      <td>db_backup_2026-11-30.sql.gz</td>
+      <td>2026-11-30 03:00</td>
+      <td>18.7 MB</td>
+      <td><a class="btn" href="{{ url_for('decoy.download_bait') }}">Download</a></td>
+    </tr>
+  </table>
+</section>
+{% endblock %}

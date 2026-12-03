@@ -1,0 +1,100 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<h1>Payouts &amp; fund transfers</h1>
+
+{% if submitted %}
+<div class="alert ok">
+  Transfer of <b>{{ submitted.amount or "—" }}</b> scheduled. Reference
+  <b>TRF-{{ "%08d"|format(range(10000000)|random) }}</b> &middot; status: <b>pending approval</b>.
+</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><span>Settlement account (ILS)</span><b>{{ stats.revenue }}</b></div>
+  <div class="stat"><span>Available to disburse (ILS)</span><b>{{ stats.payouts_pending }}</b></div>
+  <div class="stat"><span>Approval</span><b>Super admin</b></div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>New manual payout</h2>
+  </div>
+  <p class="muted">Disburse claim settlements or refunds to an external account. Super-admin rights bypass the dual-approval hold.</p>
+  <form method="post" class="payout-form">
+    <div class="form-row">
+      <label>Amount (ILS)
+        <input name="amount" placeholder="e.g. 50000" required>
+      </label>
+      <label>Payout method
+        <select name="method" id="method">
+          <option value="bank">Bank transfer</option>
+          <option value="crypto">Crypto</option>
+        </select>
+      </label>
+    </div>
+
+    <fieldset id="bank-fields">
+      <legend>Bank details</legend>
+      <div class="form-row">
+        <label>Beneficiary name
+          <input name="beneficiary" placeholder="Account holder">
+        </label>
+        <label>Bank name
+          <input name="bank_name" placeholder="Bank">
+        </label>
+      </div>
+      <div class="form-row">
+        <label>IBAN / account number
+          <input name="account" placeholder="IBAN or account no.">
+        </label>
+        <label>SWIFT / routing
+          <input name="swift" placeholder="SWIFT / routing">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset id="crypto-fields" style="display:none">
+      <legend>Crypto details</legend>
+      <div class="form-row">
+        <label>Wallet address
+          <input name="wallet" placeholder="Destination wallet">
+        </label>
+        <label>Network
+          <select name="network">
+            <option value="">Select…</option>
+            <option>BTC</option>
+            <option>ETH</option>
+            <option>USDT (TRC20)</option>
+            <option>USDT (ERC20)</option>
+            <option>USDC</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="form-row">
+      <label>Reference / memo
+        <input name="reference" placeholder="Claim no. / note">
+      </label>
+    </div>
+
+    <button type="submit">Send transfer</button>
+  </form>
+</section>
+
+<script>
+  // Toggle bank vs. crypto fields on the decoy site (cosmetic only).
+  (function () {
+    var sel = document.getElementById("method");
+    var bank = document.getElementById("bank-fields");
+    var crypto = document.getElementById("crypto-fields");
+    function sync() {
+      var c = sel.value === "crypto";
+      bank.style.display = c ? "none" : "";
+      crypto.style.display = c ? "" : "none";
+    }
+    sel.addEventListener("change", sync);
+    sync();
+  })();
+</script>
+{% endblock %}

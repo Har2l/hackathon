@@ -1,0 +1,22 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<h1>Admin users</h1>
+{% if created %}<div class="alert ok">User "{{ created }}" created successfully.</div>{% endif %}
+<section class="card">
+  <table>
+    <tr><th>Username</th><th>Role</th><th>Last login</th></tr>
+    {% for u in users %}
+    <tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.last_login }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card">
+  <h2>Add admin user</h2>
+  <form method="post" class="inline-form">
+    <input name="new_username" placeholder="Username" required>
+    <input name="new_password" type="password" placeholder="Password" required>
+    <select name="role"><option>Super admin</option><option>Operations</option><option>Billing</option></select>
+    <button type="submit">Create</button>
+  </form>
+</section>
+{% endblock %}

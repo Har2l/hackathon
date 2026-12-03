@@ -1,0 +1,14 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<h1>Settings &amp; API keys</h1>
+<section class="card">
+  <h2>Production environment</h2>
+  <table class="mono">
+    {% for k, v in secrets.items() %}
+    <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+    {% endfor %}
+    <tr><td>DB_HOST</td><td>db-prod-01.internal.acme:3306</td></tr>
+    <tr><td>BACKUP_BUCKET</td><td>s3://acme-prod-backups</td></tr>
+  </table>
+</section>
+{% endblock %}

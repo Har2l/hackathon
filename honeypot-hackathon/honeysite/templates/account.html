@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My account | {{ company }}{% endblock %}
+{% block content %}
+<!-- TODO(dev): remove legacy admin profile (customer_id=1) before go-live -->
+<div class="page-head">
+  <h1>Hello, {{ customer.name }}</h1>
+  <span class="pill">Customer #{{ customer.id }}</span>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Personal details</h2>
+    <dl>
+      <dt>Email</dt><dd>{{ customer.email }}</dd>
+      <dt>Phone</dt><dd>{{ customer.phone }}</dd>
+      <dt>City</dt><dd>{{ customer.city }}</dd>
+      <dt>Balance due</dt><dd>{{ customer.balance }} ILS</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>My policies</h2>
+    <table>
+      <tr><th>Type</th><th>Policy no.</th><th>Monthly</th></tr>
+      {% for p in customer.policies %}
+      <tr><td>{{ p.type }}</td><td>{{ p.number }}</td><td>{{ p.premium }} ILS</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Invoices</h2>
+    <ul class="files">
+      {% for f in invoices %}
+      <li><a href="{{ url_for('site.invoice', file=f) }}">{{ f }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

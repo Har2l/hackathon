@@ -1,0 +1,65 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f5f7fb; }
+a { color: #1d4ed8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.muted { color: #6b7280; }
+.small { font-size: 13px; }
+
+.topbar { background: #0b3d91; color: #fff; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.topbar nav a { color: #dbe7ff; margin-left: 22px; font-size: 15px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; color: inherit; }
+.logo { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #f59e0b; color: #0b3d91; font-weight: 800; }
+.topbar .brand { color: #fff; }
+
+main.wrap { padding-top: 32px; padding-bottom: 40px; min-height: calc(100vh - 140px); }
+.footer { color: #9ca3af; font-size: 13px; padding-bottom: 24px; }
+
+.login-card { max-width: 400px; margin: 40px auto; background: #fff; padding: 32px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+label { display: block; margin: 14px 0 6px; font-size: 14px; color: #374151; }
+input, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; margin-top: 6px; }
+button, .btn { display: inline-block; background: #0b3d91; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+.login-card button { width: 100%; margin-top: 20px; }
+.alert { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: 14px; }
+.alert.ok { background: #dcfce7; color: #166534; }
+
+.page-head { display: flex; align-items: center; gap: 14px; }
+.pill { background: #e0e7ff; color: #3730a3; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.card { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 18px; }
+.card h2 { font-size: 16px; margin: 0 0 14px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; }
+dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0; font-size: 14px; }
+dt { color: #6b7280; }
+dd { margin: 0; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: #6b7280; font-weight: 500; border-bottom: 1px solid #e5e7eb; padding: 8px 6px; }
+td { border-bottom: 1px solid #f1f5f9; padding: 8px 6px; }
+.files { padding-left: 18px; margin: 0; line-height: 1.9; }
+.search { display: flex; gap: 10px; max-width: 560px; }
+.search input { margin-top: 0; }
+.results { line-height: 2; }
+
+/* ---------- decoy admin console ---------- */
+body.admin { display: flex; min-height: 100vh; background: #f3f4f6; }
+.sidebar { width: 230px; background: #111827; color: #d1d5db; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+.sidebar .brand { color: #fff; margin-bottom: 18px; font-size: 16px; }
+.sidebar a { color: #d1d5db; padding: 9px 10px; border-radius: 8px; font-size: 14px; }
+.sidebar a:hover { background: #1f2937; text-decoration: none; }
+.sidebar-foot { margin-top: auto; font-size: 12px; color: #6b7280; }
+.admin-main { flex: 1; padding: 28px 32px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.stat span { display: block; color: #6b7280; font-size: 13px; }
+.stat b { font-size: 24px; }
+.mono td { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.inline-form { display: flex; gap: 10px; }
+.inline-form input, .inline-form select { margin-top: 0; }
+
+/* payouts / fund transfer bait */
+.payout-form fieldset { border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px 16px 16px; margin: 16px 0; }
+.payout-form legend { color: #6b7280; font-size: 13px; padding: 0 6px; }
+.payout-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.payout-form label { margin-top: 10px; }
+.payout-form button { margin-top: 16px; }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ company }} Admin Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body class="admin">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">A</span>Admin Console</div>
+    <a href="{{ url_for('decoy.dashboard') }}">Overview</a>
+    <a href="{{ url_for('decoy.customers') }}">Customers</a>
+    <a href="{{ url_for('decoy.payouts') }}">Payouts</a>
+    <a href="{{ url_for('decoy.backups') }}">Backups</a>
+    <a href="{{ url_for('decoy.users') }}">Admin users</a>
+    <a href="{{ url_for('decoy.settings') }}">Settings &amp; API keys</a>
+    <div class="sidebar-foot">Signed in as <b>admin</b> &middot; <a href="{{ url_for('site.logout') }}">Sign out</a><br>v3.8.2 (prod)</div>
+  </aside>
+  <main class="admin-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "decoy/base.html" %}
+{% block content %}
+<h1>Overview</h1>
+<div class="stats">
+  <div class="stat"><span>Active customers</span><b>{{ "{:,}".format(stats.customers) }}</b></div>
+  <div class="stat"><span>Monthly premiums (ILS)</span><b>{{ stats.revenue }}</b></div>
+  <div class="stat"><span>Open claims</span><b>{{ stats.claims }}</b></div>
+  <div class="stat"><span>Payouts awaiting approval (ILS)</span><b>{{ stats.payouts_pending }}</b></div>
+</div>
+<div class="alert ok" style="display:flex;justify-content:space-between;align-items:center">
+  <span>1 payout batch of <b>ILS {{ stats.payouts_pending }}</b> is awaiting super-admin approval.</span>
+  <a class="btn" href="{{ url_for('decoy.payouts') }}">Review payouts</a>
+</div>
+<section class="card">
+  <div class="card-head">
+    <h2>Recent customers</h2>
+    <a class="btn" href="{{ url_for('decoy.export_customers') }}">Export all (CSV)</a>
+  </div>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th></tr>
+    {% for c in customers %}
+    <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.city }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

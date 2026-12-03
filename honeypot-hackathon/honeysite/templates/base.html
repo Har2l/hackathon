@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ company }} | Customer Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/"><span class="logo">A</span>{{ company }}</a>
+      <nav>
+        <a href="{{ url_for('site.search') }}">Help center</a>
+        {% if logged_in %}
+          <a href="{{ url_for('site.account', customer_id=own_id) }}">My account</a>
+          <a href="{{ url_for('site.logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('site.login') }}">Log in</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap footer">&copy; 2026 {{ company }} Ltd. All rights reserved. &middot; Customer service *5555</footer>
+</body>
+</html>

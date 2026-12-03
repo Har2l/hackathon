@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Help center | {{ company }}{% endblock %}
+{% block content %}
+<h1>Help center</h1>
+<form class="search" method="get" action="{{ url_for('site.search') }}">
+  <input name="q" value="{{ q }}" placeholder="Search articles, e.g. claim">
+  <button type="submit">Search</button>
+</form>
+{% if q %}
+  <p class="muted">{{ results|length }} result(s) for "{{ q }}"</p>
+  <ul class="results">
+    {% for r in results %}<li><a href="#">{{ r }}</a></li>{% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honeypot SOC · {{ company }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="title"><span class="live-dot" id="live-dot"></span>Honeypot SOC <span class="muted">· {{ company }}</span></div>
+    <div class="controls">
+      <label class="toggle"><input type="checkbox" id="mask"> Mask passwords (demo mode)</label>
+      <span class="muted small" id="updated">Connecting…</span>
+    </div>
+  </header>
+
+  <section class="heroes">
+    <div class="hero" title="Every login attempt, failed or successful"><span>Login attempts</span><b id="hero-login">0</b></div>
+    <div class="hero" title="Distinct source IP addresses"><span>Unique IPs</span><b id="hero-ips">0</b></div>
+    <div class="hero" title="Detections across the five attack types"><span>Attacks detected</span><b id="hero-attacks">0</b></div>
+    <div class="hero" title="Sessions that reached the decoy admin console"><span>Sessions in decoy</span><b id="hero-decoy">0</b></div>
+  </section>
+
+  <section class="types" id="types"></section>
+
+  <section class="row">
+    <div class="card grow">
+      <div class="map-head">
+        <h2>Attack origins <span class="muted small" id="map-count"></span></h2>
+        <div class="map-legend">
+          <span class="lg"><span class="dot" style="background:var(--critical)"></span>In decoy</span>
+          <span class="lg"><span class="dot" style="background:var(--s2)"></span>Attack</span>
+          <span class="lg"><span class="dot" style="background:var(--neutral)"></span>Login only</span>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" aria-label="World map of attack sources">
+          <rect x="0" y="0" width="360" height="180" fill="#0d1526"></rect>
+          <g id="map-land"></g>
+          <g id="map-markers"></g>
+        </svg>
+        <div id="map-tip" class="map-tip" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card grow">
+      <h2>Live feed</h2>
+      <div class="scroll">
+        <table id="feed">
+          <thead><tr><th>Time</th><th>Event</th><th>IP</th><th>Path</th><th>Details</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>Top passwords</h2><div class="bars" id="top-passwords"></div></div>
+      <div class="card"><h2>Top usernames</h2><div class="bars" id="top-usernames"></div></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card grow">
+      <h2>Top attackers <span class="muted small">click a row for the full profile</span></h2>
+      <table id="attackers">
+        <thead><tr><th>IP</th><th class="num">Threat score</th><th class="num">Attacks</th><th>Attack types</th><th>Decoy</th><th>Last seen</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card grow" id="profile">
+      <h2>Attacker profile</h2>
+      <p class="muted">Select an attacker from the table.</p>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
