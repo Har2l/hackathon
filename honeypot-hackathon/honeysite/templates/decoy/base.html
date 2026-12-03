@@ -1,3 +1,13 @@
+{#- The decoy dashboard is rendered in place at whatever URL the attacker hit,
+    so anything that isn't a known decoy endpoint counts as "Overview". -#}
+{% set ep = request.endpoint or "" %}
+{% set current = ep if ep in ["decoy.customers", "decoy.payouts", "decoy.backups", "decoy.users", "decoy.settings"] else "decoy.dashboard" %}
+{% macro nav(endpoint, label, icon, count=None) -%}
+  <a class="nav{{ ' active' if current == endpoint else '' }}" href="{{ url_for(endpoint) }}">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ icon|safe }}</svg>
+    {{ label }}{% if count %}<span class="count">{{ count }}</span>{% endif %}
+  </a>
+{%- endmacro %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,17 +18,39 @@
 </head>
 <body class="admin">
   <aside class="sidebar">
-    <div class="brand"><span class="logo">A</span>Admin Console</div>
-    <a href="{{ url_for('decoy.dashboard') }}">Overview</a>
-    <a href="{{ url_for('decoy.customers') }}">Customers</a>
-    <a href="{{ url_for('decoy.payouts') }}">Payouts</a>
-    <a href="{{ url_for('decoy.backups') }}">Backups</a>
-    <a href="{{ url_for('decoy.users') }}">Admin users</a>
-    <a href="{{ url_for('decoy.settings') }}">Settings &amp; API keys</a>
-    <div class="sidebar-foot">Signed in as <b>admin</b> &middot; <a href="{{ url_for('site.logout') }}">Sign out</a><br>v3.8.2 (prod)</div>
+    <div class="brand"><span class="logo">A</span><span>{{ company }}<small>Admin Console</small></span></div>
+    <div class="nav-label">Operations</div>
+    {{ nav("decoy.dashboard", "Overview", '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>') }}
+    {{ nav("decoy.customers", "Customers", '<circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M16 4a4 4 0 0 1 0 8M22 21c-.6-2.6-2-4.4-4-5.3"/>') }}
+    {{ nav("decoy.payouts", "Payouts", '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>', 1) }}
+    <div class="nav-label">System</div>
+    {{ nav("decoy.backups", "Backups", '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>') }}
+    {{ nav("decoy.users", "Admin users", '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c1-1.6 2.4-2.4 4-2.4s3 .8 4 2.4"/>') }}
+    {{ nav("decoy.settings", "Settings & API keys", '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/>') }}
+    <div class="sidebar-foot">
+      <div class="avatar">AD</div>
+      <div>
+        <b>admin</b>
+        <a href="{{ url_for('site.logout') }}">Sign out</a>
+        <div class="ver">v3.8.2 · prod-eu-1</div>
+      </div>
+    </div>
   </aside>
-  <main class="admin-main">
-    {% block content %}{% endblock %}
-  </main>
+  <div class="admin-col">
+    <header class="admin-top">
+      <div class="admin-search">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Search customers, policies, claims…
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="admin-top-right">
+        <span class="env">PRODUCTION</span>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg>
+      </div>
+    </header>
+    <main class="admin-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>

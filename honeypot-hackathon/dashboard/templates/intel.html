@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Victim intel · Honeypot SOC · {{ company }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header class="top">
+    {% include "_nav.html" %}
+    <div class="controls">
+      <span class="status-pill"><span class="live-dot" id="live-dot"></span><span id="updated">Connecting…</span></span>
+    </div>
+  </header>
+
+  <section class="heroes">
+    <div class="hero" id="hero-victims-card" style="--accent:var(--critical)" title="Distinct machines that ran the bait payload">
+      <span>Compromised machines</span><b id="hero-victims">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+    </div>
+    <div class="hero" style="--accent:var(--s1)" title="Total reports received by recv.py">
+      <span>Reports received</span><b id="hero-reports">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg></div>
+    </div>
+    <div class="hero" style="--accent:var(--s3)" title="Internal IPv4 addresses leaked across all machines">
+      <span>Internal IPs leaked</span><b id="hero-ips">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg></div>
+    </div>
+    <div class="hero" style="--accent:var(--s5)" title="Network adapter MAC addresses leaked">
+      <span>MAC addresses</span><b id="hero-macs">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card victims-col">
+      <h2>Machines <span class="muted small">click one for everything it sent</span></h2>
+      <input type="search" id="victim-filter" class="filter" placeholder="Filter by host, IP, MAC…">
+      <div id="victim-list" class="victim-list"></div>
+    </div>
+    <div class="card grow" id="victim-detail">
+      <h2>Machine details</h2>
+      <div class="placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14 14 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+        <span>Waiting for reports from the bait payload…</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='intel.js') }}"></script>
+</body>
+</html>

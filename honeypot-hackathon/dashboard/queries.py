@@ -15,6 +15,7 @@ SUM(CASE event_type
     WHEN 'idor'             THEN 25
     WHEN 'cookie_tampering' THEN 25
     WHEN 'decoy_action'     THEN 15
+    WHEN 'beacon'           THEN 30
     ELSE 0 END)
 """
 ATTACKS = events.ATTACK_TYPES

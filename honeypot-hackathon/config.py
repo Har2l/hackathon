@@ -17,6 +17,10 @@ DASH_PORT = int(os.environ.get("DASH_PORT", "5001"))
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "events.db"))
 
+# Reports sent back by the bait payload (written by recv.py, shown on the
+# dashboard's "Victim intel" page).
+RECEIVED_LOG = os.environ.get("RECEIVED_LOG", os.path.join(BASE_DIR, "received.txt"))
+
 # Set a fixed SECRET_KEY in production so sessions survive restarts.
 SECRET_KEY = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
 

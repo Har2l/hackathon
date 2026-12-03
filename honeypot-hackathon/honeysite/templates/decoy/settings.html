@@ -1,14 +1,25 @@
 {% extends "decoy/base.html" %}
 {% block content %}
-<h1>Settings &amp; API keys</h1>
+<div class="admin-head">
+  <div>
+    <div class="crumbs">System</div>
+    <h1>Settings &amp; API keys</h1>
+    <p>Environment variables loaded by the production app servers.</p>
+  </div>
+  <span class="env">PRODUCTION</span>
+</div>
 <section class="card">
-  <h2>Production environment</h2>
-  <table class="mono">
+  <div class="card-head"><h2>Production environment</h2><span class="muted small">Last rotated 2026-09-14</span></div>
+  <table class="mono secrets">
     {% for k, v in secrets.items() %}
     <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
     {% endfor %}
     <tr><td>DB_HOST</td><td>db-prod-01.internal.acme:3306</td></tr>
     <tr><td>BACKUP_BUCKET</td><td>s3://acme-prod-backups</td></tr>
   </table>
+  <div class="warn-line">
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/></svg>
+    Secrets are shown in plain text to super admins. Rotate immediately if exposed.
+  </div>
 </section>
 {% endblock %}

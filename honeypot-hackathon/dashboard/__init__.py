@@ -4,7 +4,7 @@ from flask import Flask, abort, jsonify, render_template
 import config
 from shared import events
 
-from . import queries
+from . import loot, queries
 
 
 def create_app():
@@ -13,7 +13,15 @@ def create_app():
 
     @app.route("/")
     def index():
-        return render_template("dashboard.html", company=config.COMPANY_NAME)
+        return render_template("dashboard.html", company=config.COMPANY_NAME, page="overview")
+
+    @app.route("/intel")
+    def intel():
+        return render_template("intel.html", company=config.COMPANY_NAME, page="intel")
+
+    @app.route("/api/intel")
+    def api_intel():
+        return jsonify({"log": config.RECEIVED_LOG, "victims": loot.victims()})
 
     @app.route("/api/summary")
     def api_summary():

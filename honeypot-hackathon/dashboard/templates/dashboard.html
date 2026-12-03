@@ -8,18 +8,30 @@
 </head>
 <body>
   <header class="top">
-    <div class="title"><span class="live-dot" id="live-dot"></span>Honeypot SOC <span class="muted">· {{ company }}</span></div>
+    {% include "_nav.html" %}
     <div class="controls">
-      <label class="toggle"><input type="checkbox" id="mask"> Mask passwords (demo mode)</label>
-      <span class="muted small" id="updated">Connecting…</span>
+      <label class="toggle"><input type="checkbox" id="mask"> Mask passwords</label>
+      <span class="status-pill"><span class="live-dot" id="live-dot"></span><span id="updated">Connecting…</span></span>
     </div>
   </header>
 
   <section class="heroes">
-    <div class="hero" title="Every login attempt, failed or successful"><span>Login attempts</span><b id="hero-login">0</b></div>
-    <div class="hero" title="Distinct source IP addresses"><span>Unique IPs</span><b id="hero-ips">0</b></div>
-    <div class="hero" title="Detections across the five attack types"><span>Attacks detected</span><b id="hero-attacks">0</b></div>
-    <div class="hero" title="Sessions that reached the decoy admin console"><span>Sessions in decoy</span><b id="hero-decoy">0</b></div>
+    <div class="hero" style="--accent:var(--s1)" title="Every login attempt, failed or successful">
+      <span>Login attempts</span><b id="hero-login">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/></svg></div>
+    </div>
+    <div class="hero" style="--accent:var(--s3)" title="Distinct source IP addresses">
+      <span>Unique IPs</span><b id="hero-ips">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+    </div>
+    <div class="hero" style="--accent:var(--s2)" title="Detections across the five attack types">
+      <span>Attacks detected</span><b id="hero-attacks">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7v5c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+    </div>
+    <div class="hero" id="hero-decoy-card" style="--accent:var(--critical)" title="Sessions that reached the decoy admin console">
+      <span>Trapped in decoy</span><b id="hero-decoy">0</b>
+      <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+    </div>
   </section>
 
   <section class="types" id="types"></section>
@@ -36,7 +48,10 @@
       </div>
       <div class="map-wrap">
         <svg id="map" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" aria-label="World map of attack sources">
-          <rect x="0" y="0" width="360" height="180" fill="#0d1526"></rect>
+          <g id="map-grid">
+            {% for x in range(0, 361, 30) %}<line x1="{{ x }}" y1="0" x2="{{ x }}" y2="180"></line>{% endfor %}
+            {% for y in range(0, 181, 30) %}<line x1="0" y1="{{ y }}" x2="360" y2="{{ y }}"></line>{% endfor %}
+          </g>
           <g id="map-land"></g>
           <g id="map-markers"></g>
         </svg>
@@ -47,7 +62,7 @@
 
   <section class="row">
     <div class="card grow">
-      <h2>Live feed</h2>
+      <h2>Live feed <span class="muted small">newest first</span></h2>
       <div class="scroll">
         <table id="feed">
           <thead><tr><th>Time</th><th>Event</th><th>IP</th><th>Path</th><th>Details</th></tr></thead>
@@ -71,7 +86,10 @@
     </div>
     <div class="card grow" id="profile">
       <h2>Attacker profile</h2>
-      <p class="muted">Select an attacker from the table.</p>
+      <div class="placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <span>Select an attacker from the table or the map.</span>
+      </div>
     </div>
   </section>
 

@@ -6,17 +6,26 @@
   <title>{% block title %}{{ company }} | Customer Portal{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="notice">
+    <div class="wrap">
+      <span>We will never ask for your password by phone or email.</span>
+      <span>24/7 claims line <a href="#">*5555</a></span>
+    </div>
+  </div>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="/"><span class="logo">A</span>{{ company }}</a>
       <nav>
+        <a href="#">Car</a>
+        <a href="#">Home</a>
+        <a href="#">Health</a>
         <a href="{{ url_for('site.search') }}">Help center</a>
         {% if logged_in %}
           <a href="{{ url_for('site.account', customer_id=own_id) }}">My account</a>
-          <a href="{{ url_for('site.logout') }}">Log out</a>
+          <a class="btn sm ghost" href="{{ url_for('site.logout') }}" style="color:var(--ink)">Log out</a>
         {% else %}
-          <a href="{{ url_for('site.login') }}">Log in</a>
+          <a class="btn sm" href="{{ url_for('site.login') }}">Log in</a>
         {% endif %}
       </nav>
     </div>
@@ -24,6 +33,20 @@
   <main class="wrap">
     {% block content %}{% endblock %}
   </main>
-  <footer class="wrap footer">&copy; 2026 {{ company }} Ltd. All rights reserved. &middot; Customer service *5555</footer>
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="logo">A</span>{{ company }}</a>
+        <p>Car, home and health insurance for over 280,000 families. Licensed by the Capital Market, Insurance and Savings Authority.</p>
+      </div>
+      <div><h4>Insurance</h4><ul><li><a href="#">Car insurance</a></li><li><a href="#">Home insurance</a></li><li><a href="#">Health insurance</a></li><li><a href="#">Travel insurance</a></li></ul></div>
+      <div><h4>Customers</h4><ul><li><a href="#">File a claim</a></li><li><a href="#">Pay a bill</a></li><li><a href="{{ url_for('site.search') }}">Help center</a></li><li><a href="#">Find an agent</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Accessibility</a></li><li><a href="#">Privacy policy</a></li></ul></div>
+    </div>
+    <div class="wrap footer-base">
+      <span>&copy; 2026 {{ company }} Ltd. All rights reserved.</span>
+      <span>Customer service *5555 · Sun–Thu 08:00–20:00</span>
+    </div>
+  </footer>
 </body>
 </html>
