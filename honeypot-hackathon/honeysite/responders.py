@@ -19,13 +19,32 @@ to use near '{shown}' at line 1 in <b>/var/www/acme/portal/includes/db.php</b> o
 
 
 def fake_file(value):
-    """Response to a path traversal attempt on /invoice?file=..."""
-    v = (value or "").lower()
+    """Response to a path traversal attempt on /invoice?file=...
+
+    The attacker climbs out of the invoices folder with ../ (or ..\\). We make the
+    climb feel real: a folder shows a directory listing with a tempting
+    passwords/ folder, and the credential files inside it leak honeytokens.
+    """
+    raw = value or ""
+    v = raw.replace("\\", "/").lower()
+
+    # The jackpot the attacker is hunting for: a leaked passwords/credentials file.
+    if any(k in v for k in ("password", "credential", "creds", "htpasswd",
+                            ".env", "secret", "vault", "api_key", "apikey")):
+        return Response(fake_data.FAKE_CREDENTIALS, mimetype="text/plain")
     if "passwd" in v:
         return Response(fake_data.FAKE_PASSWD, mimetype="text/plain")
     if "shadow" in v:
         return Response("Warning: readfile(/etc/shadow): Permission denied in "
                         "/var/www/acme/portal/invoice.php on line 22", status=500, mimetype="text/plain")
+
+    # Climbed to a directory (ends in a slash, or the last segment has no .ext) ->
+    # show a listing so they spot passwords/ and dig one level deeper.
+    if ".." in v:
+        last = v.rstrip("/").rsplit("/", 1)[-1]
+        if v.endswith("/") or last in ("", "..") or "." not in last:
+            return Response(fake_data.fake_dir_listing(raw), mimetype="text/plain")
+
     return Response(f"Warning: readfile({value}): failed to open stream: No such file or directory in "
                     "/var/www/acme/portal/invoice.php on line 22", status=404, mimetype="text/plain")
 

@@ -15,7 +15,6 @@ SUM(CASE event_type
     WHEN 'idor'             THEN 25
     WHEN 'cookie_tampering' THEN 25
     WHEN 'decoy_action'     THEN 15
-    WHEN 'beacon'           THEN 30
     ELSE 0 END)
 """
 ATTACKS = events.ATTACK_TYPES
@@ -52,6 +51,15 @@ def summary():
         top_passwords = _rows(conn, """
             SELECT password AS value, COUNT(*) AS n FROM events
             WHERE event_type IN ('login_failed','login_success') AND password != ''
+            GROUP BY password ORDER BY n DESC, value LIMIT 10""")
+        # Most-used brute-force passwords: failed guesses only, excluding any
+        # password that ever logged in successfully (those are real credentials).
+        top_brute_passwords = _rows(conn, """
+            SELECT password AS value, COUNT(*) AS n FROM events
+            WHERE event_type = 'login_failed' AND password != ''
+              AND password NOT IN (
+                  SELECT password FROM events
+                  WHERE event_type = 'login_success' AND password != '')
             GROUP BY password ORDER BY n DESC, value LIMIT 10""")
         top_usernames = _rows(conn, """
             SELECT username AS value, COUNT(*) AS n FROM events
@@ -108,6 +116,7 @@ def summary():
         "totals": {k: totals[k] or 0 for k in totals.keys()},
         "by_type": by_type,
         "top_passwords": top_passwords,
+        "top_brute_passwords": top_brute_passwords,
         "top_usernames": top_usernames,
         "top_attackers": top_attackers,
         "feed": feed,

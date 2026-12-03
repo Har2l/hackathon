@@ -1,51 +1,18 @@
 {% extends "base.html" %}
-{% block body_class %}auth{% endblock %}
 {% block content %}
-<div class="auth-split">
-  <section class="auth-hero">
-    <div>
-      <span class="eyebrow">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        Customer portal
-      </span>
-      <h2>Insurance that shows up when it matters.</h2>
-      <p>Manage your policies, download invoices and track claims, all in one place.</p>
-    </div>
-    <div class="trust">
-      <div><b>280K+</b><span>insured families</span></div>
-      <div><b>4.8★</b><span>claims rating</span></div>
-      <div><b>48h</b><span>avg. claim payout</span></div>
-    </div>
-  </section>
-
-  <section class="auth-form">
-    <div class="login-card">
-      <h1>Welcome back</h1>
-      <p class="muted" style="margin:0">Log in to your {{ company }} account.</p>
-      {% if error %}
-      <div class="alert">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg>
-        {{ error }}
-      </div>
-      {% endif %}
-      <form method="post" action="{{ url_for('site.login') }}" autocomplete="off">
-        <label>Username
-          <input name="username" value="{{ username or '' }}" placeholder="Your username or ID number" required>
-        </label>
-        <label>Password
-          <input name="password" type="password" placeholder="••••••••" required>
-        </label>
-        <div class="form-meta">
-          <span class="muted"><input type="checkbox" style="width:auto;margin:0 6px 0 0;vertical-align:-2px">Remember me</span>
-          <a href="#">Forgot password?</a>
-        </div>
-        <button type="submit">Log in</button>
-      </form>
-      <div class="secure-note">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        256-bit encrypted connection
-      </div>
-    </div>
-  </section>
+<div class="login-card">
+  <h1>Customer login</h1>
+  <p class="muted">Manage your policies, invoices and claims.</p>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('site.login') }}" autocomplete="off">
+    <label>Username
+      <input name="username" value="{{ username or '' }}" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" required>
+    </label>
+    <button type="submit">Log in</button>
+  </form>
+  <p class="muted small"><a href="#">Forgot your password?</a></p>
 </div>
 {% endblock %}

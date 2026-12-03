@@ -81,15 +81,15 @@ def account(customer_id):
 
     finding = detection.detect_account_idor(customer_id, own)
     if finding:
+        # The hack is logged the moment they step onto someone else's account.
         log("idor", evidence=finding.evidence)
-        if "idor" in config.DECOY_ATTACKS or customer_id == fake_data.ADMIN_CUSTOMER_ID:
+        # Only id 1 (the "admin" profile) leads to the admin console.
+        if customer_id == fake_data.ADMIN_CUSTOMER_ID:
             return trap_response()
-        leaked = fake_data.CUSTOMERS.get(customer_id)
-        if not leaked:
-            return render_template("not_found.html"), 404
-        # Let the attacker "see" another customer's (fake) data
+        # Any other id -> a fake person's account page (the attacker keeps digging).
+        leaked = fake_data.customer_for(customer_id)
         return render_template("account.html", customer=leaked,
-                               invoices=fake_data.invoices_for(customer_id))
+                               invoices=fake_data.invoices_for(leaked["id"]))
 
     me = fake_data.CUSTOMERS[own]
     return render_template("account.html", customer=me, invoices=fake_data.invoices_for(own))

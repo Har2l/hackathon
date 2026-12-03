@@ -3,56 +3,35 @@
 {% block content %}
 <!-- TODO(dev): remove legacy admin profile (customer_id=1) before go-live -->
 <div class="page-head">
-  <div class="page-head-left">
-    <div class="avatar">{{ (customer.name or "?")[:1] }}</div>
-    <div>
-      <h1>Hello, {{ customer.name }}</h1>
-      <span class="pill">Customer #{{ customer.id }}</span>
-      <span class="pill green">Account active</span>
-    </div>
-  </div>
-  <a class="btn" href="#">
-    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    File a claim
-  </a>
+  <h1>Hello, {{ customer.name }}</h1>
 </div>
 
 <div class="grid">
   <section class="card">
-    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Personal details</h2>
+    <h2>Personal details</h2>
     <dl>
       <dt>Email</dt><dd>{{ customer.email }}</dd>
       <dt>Phone</dt><dd>{{ customer.phone }}</dd>
       <dt>City</dt><dd>{{ customer.city }}</dd>
+      <dt>Balance due</dt><dd>{{ customer.balance }} ILS</dd>
     </dl>
   </section>
 
   <section class="card">
-    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>Balance due</h2>
-    <div class="balance">{{ customer.balance }} <span class="muted" style="font-size:16px;font-weight:500">ILS</span></div>
-    <p class="muted small" style="margin:6px 0 16px">Charged automatically on the 10th of each month.</p>
-    <a class="btn ghost sm" href="#">Update payment method</a>
-  </section>
-
-  <section class="card">
-    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg></span>My policies</h2>
+    <h2>My policies</h2>
     <table>
       <tr><th>Type</th><th>Policy no.</th><th>Monthly</th></tr>
       {% for p in customer.policies %}
-      <tr><td><b>{{ p.type }}</b></td><td class="mono">{{ p.number }}</td><td>{{ p.premium }} ILS</td></tr>
+      <tr><td>{{ p.type }}</td><td>{{ p.number }}</td><td>{{ p.premium }} ILS</td></tr>
       {% endfor %}
     </table>
   </section>
 
   <section class="card">
-    <h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Invoices</h2>
+    <h2>Invoices</h2>
     <ul class="files">
       {% for f in invoices %}
-      <li><a href="{{ url_for('site.invoice', file=f) }}">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-        {{ f }}
-        <svg class="i dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
-      </a></li>
+      <li><a href="{{ url_for('site.invoice', file=f) }}">{{ f }}</a></li>
       {% endfor %}
     </ul>
   </section>

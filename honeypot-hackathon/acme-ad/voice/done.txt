@@ -1,0 +1,2 @@
+narrator=Microsoft Zira Desktop
+investor=Microsoft David Desktop

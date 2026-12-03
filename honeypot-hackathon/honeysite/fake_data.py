@@ -19,7 +19,7 @@ CITIES = ["Tel Aviv", "Haifa", "Jerusalem", "Beer Sheva", "Netanya", "Rishon LeZ
 POLICIES = ["Car", "Home", "Health", "Life", "Travel"]
 
 
-def _customer(cid, first=None, last=None):
+def _customer(cid, first=None, last=None, _rng=_rng):
     first = first or _rng.choice(FIRST)
     last = last or _rng.choice(LAST)
     policies = _rng.sample(POLICIES, k=_rng.randint(1, 3))
@@ -53,6 +53,20 @@ CUSTOMERS[1043] = _customer(1043, "Test", "User")
 
 # Customer #1 is the "admin" profile that the IDOR trap leads to
 ADMIN_CUSTOMER_ID = 1
+
+
+def customer_for(cid):
+    """Return a fake customer for ANY id so an IDOR never hits a dead end.
+
+    Known ids (the seeded CUSTOMERS, the login accounts) return their stable
+    record. Any other id gets a fake person generated deterministically from the
+    id itself -- so each id the attacker tries looks like a different real
+    person, and the same id always shows the same one on refresh.
+    """
+    existing = CUSTOMERS.get(cid)
+    if existing:
+        return existing
+    return _customer(cid, _rng=random.Random(cid))
 
 FAQ = [
     "How do I file a car insurance claim?",
@@ -100,3 +114,50 @@ sshd:x:113:65534::/run/sshd:/usr/sbin/nologin
 acme-deploy:x:1001:1001:Acme Deploy,,,:/home/acme-deploy:/bin/bash
 backup-svc:x:1002:1002::/home/backup-svc:/bin/sh
 """
+
+# Fake admin passwords for the "leaked" passwords file below. Honeytokens: if any
+# of these is ever used to log in anywhere, you know it was pulled from here.
+_ADMIN_PW = {u["username"]: _rand(string.ascii_letters + string.digits + "!@#$", 12)
+             for u in ADMIN_USERS}
+
+# Served when a path-traversal attempt climbs into a passwords/credentials folder.
+# Looks like a leaked production secrets file; every value is fake.
+FAKE_CREDENTIALS = f"""# acme-portal production credentials  --  CONFIDENTIAL, DO NOT COMMIT
+# /var/www/acme/passwords/passwords.txt     (last edited by ops.shira)
+
+[admin-portal]
+{chr(10).join(f"{u} : {p}" for u, p in _ADMIN_PW.items())}
+
+[database]
+host     = db-prod-01.acme.internal
+user     = acme_app
+password = {HONEYTOKENS['DB_PASSWORD']}
+
+[smtp]
+host     = smtp.acme.internal
+user     = no-reply@acme-insurance.example
+password = {HONEYTOKENS['SMTP_PASSWORD']}
+
+[aws]
+aws_access_key_id     = {HONEYTOKENS['AWS_ACCESS_KEY_ID']}
+aws_secret_access_key = {HONEYTOKENS['AWS_SECRET_ACCESS_KEY']}
+
+[stripe]
+secret_key = {HONEYTOKENS['STRIPE_SECRET_KEY']}
+"""
+
+
+def fake_dir_listing(path):
+    """An Apache-style directory index served when a traversal lands on a folder.
+    It dangles a 'passwords/' folder so the attacker climbs one more step into it."""
+    shown = (path or "..").replace("\\", "/")
+    return (
+        f"Index of /var/www/acme/{shown}\n"
+        "----------------------------------------------\n"
+        "drwxr-xr-x   ops      4096  Dec  1 08:14  portal/\n"
+        "drwx------   root     4096  Nov 28 02:10  passwords/\n"
+        "drwxr-xr-x   ops      4096  Nov 30 17:42  backups/\n"
+        "drwxr-xr-x   ops      4096  Nov 25 09:03  config/\n"
+        "-rw-r--r--   www-data  412  Dec  1 08:14  .env\n"
+        "-rw-r--r--   www-data 1840  Nov 20 14:51  db.php\n"
+    )

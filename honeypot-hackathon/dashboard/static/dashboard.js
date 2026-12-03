@@ -13,7 +13,6 @@ const OTHER = {
   login_failed:  { label: "Login failed",  color: "var(--neutral)" },
   login_success: { label: "Login success", color: "var(--good)" },
   decoy_action:  { label: "In decoy",      critical: true },
-  beacon:        { label: "Bait beacon",   critical: true },
 };
 const POLL_MS = 2000;
 
@@ -48,6 +47,40 @@ function pw(p) {
   if (p == null) return "";
   if (!masked()) return p;
   return p.length <= 1 ? "•" : p[0] + "•".repeat(Math.min(p.length - 1, 7));
+}
+
+// Classify a User-Agent into a short "what did they log in with" label.
+// Order matters: automation / scanner tools are checked before real browsers,
+// because what matters most in a honeypot is spotting non-browser clients.
+const CLIENTS = [
+  [/sqlmap/i, "sqlmap"], [/nikto/i, "Nikto"], [/nmap/i, "Nmap"],
+  [/hydra/i, "Hydra"], [/(gobuster|dirbuster|\bdirb\b|feroxbuster)/i, "Dir scanner"],
+  [/(nuclei|httpx|zgrab|masscan)/i, "Scanner"],
+  [/(curl)/i, "curl"], [/wget/i, "wget"],
+  [/(python-requests|python-urllib|aiohttp|httpx\/|\bpython\b)/i, "Python"],
+  [/Go-http-client/i, "Go client"], [/(axios|node-fetch|undici)/i, "Node.js"],
+  [/(powershell|windowspowershell)/i, "PowerShell"], [/postmanruntime/i, "Postman"],
+  [/(bot|spider|crawler|slurp)/i, "Bot/crawler"],
+  [/Edg(A|iOS)?\//i, "Edge"], [/(OPR|Opera)\//i, "Opera"],
+  [/Firefox\//i, "Firefox"], [/Chrome\//i, "Chrome"],
+  [/Version\/.+Safari/i, "Safari"],
+];
+function osOf(ua) {
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/(iPhone|iPad|iOS)/i.test(ua)) return "iOS";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "";
+}
+function client(ua) {
+  if (!ua) return "Unknown";
+  for (const [rx, name] of CLIENTS) if (rx.test(ua)) {
+    const os = osOf(ua);
+    return os && !/curl|wget|python|go client|node|scanner|sqlmap|nikto|nmap|hydra|postman|powershell|dir scanner/i.test(name)
+      ? `${name} · ${os}` : name;
+  }
+  return "Other";
 }
 
 function time(ts) {
@@ -96,43 +129,23 @@ function details(e) {
       }
       return (ev.action || "").replaceAll("_", " ") +
         (e.username ? ` (user: ${e.username} / ${pw(e.password)})` : "");
-    case "beacon":
-      return `host ${ev.host || "?"} · IPs ${(ev.ipv4 || []).join(", ") || "?"}` +
-        (ev.gateway ? ` · gw ${ev.gateway}` : "") +
-        (ev.dns ? ` · DNS ${ev.dns}` : "");
     default:
       return JSON.stringify(ev);
   }
 }
 
 // ---------------------------------------------------------------- renderers
-function setHero(id, value) {
-  const node = document.getElementById(id);
-  const text = value.toLocaleString();
-  if (node.textContent === text) return;
-  const card = node.closest(".hero");
-  if (node.dataset.ready) {          // don't bump on first paint
-    card.classList.remove("bump");
-    void card.offsetWidth;           // restart the animation
-    card.classList.add("bump");
-  }
-  node.dataset.ready = "1";
-  node.textContent = text;
-}
-
 function renderHeroes(t) {
-  setHero("hero-login", t.login_attempts);
-  setHero("hero-ips", t.unique_ips);
-  setHero("hero-attacks", t.attacks);
-  setHero("hero-decoy", t.in_decoy);
-  document.getElementById("hero-decoy-card").classList.toggle("hot", t.in_decoy > 0);
+  document.getElementById("hero-login").textContent = t.login_attempts.toLocaleString();
+  document.getElementById("hero-ips").textContent = t.unique_ips.toLocaleString();
+  document.getElementById("hero-attacks").textContent = t.attacks.toLocaleString();
+  document.getElementById("hero-decoy").textContent = t.in_decoy.toLocaleString();
 }
 
 function renderTypes(byType) {
   const box = document.getElementById("types");
   box.replaceChildren(...Object.entries(TYPES).map(([key, meta]) =>
-    el("div", { class: "type" + (byType[key] ? "" : " zero"), style: `--c:${meta.color}`,
-                title: `${meta.label}: ${byType[key] || 0} detections` },
+    el("div", { class: "type", title: `${meta.label}: ${byType[key] || 0} detections` },
       el("span", { class: "name" },
         el("span", { class: "dot", style: `background:${meta.color}` }),
         el("span", { text: meta.label })),
@@ -164,6 +177,7 @@ function renderFeed(feed, isFirstLoad) {
       el("td", { class: "mono", text: time(e.ts) }),
       el("td", {}, badge(e.event_type)),
       el("td", { class: "mono", text: e.ip }),
+      el("td", { text: client(e.user_agent), title: e.user_agent || "" }),
       el("td", { class: "path", text: e.path || "", title: e.path || "" }),
       el("td", { class: "details", text: details(e) }));
   }));
@@ -175,16 +189,10 @@ function renderAttackers(list) {
     tbody.replaceChildren(el("tr", {}, el("td", { colspan: 6, class: "empty", text: "No attackers yet" })));
     return;
   }
-  const maxScore = Math.max(1, ...list.map(a => a.score));
   tbody.replaceChildren(...list.map(a => {
-    const frac = a.score / maxScore;
-    const level = a.in_decoy || frac >= 0.66 ? " high" : frac >= 0.33 ? " mid" : "";
     const row = el("tr", a.ip === selectedIp ? { class: "selected" } : {},
       el("td", { class: "mono", text: a.ip }),
-      el("td", { class: "num" }, el("span", { class: "score" },
-        el("span", { class: "score-track" },
-          el("span", { class: "score-fill" + level, style: `display:block;width:${Math.max(4, frac * 100)}%` })),
-        el("b", { text: a.score }))),
+      el("td", { class: "num", text: a.score }),
       el("td", { class: "num", text: a.attacks }),
       el("td", {}, el("span", { class: "chips", style: "margin:0;gap:10px" }, ...a.types.map(badge))),
       el("td", {}, a.in_decoy ? badge("decoy_action") : el("span", { class: "muted", text: "No" })),
@@ -330,15 +338,13 @@ async function refresh() {
     renderHeroes(s.totals);
     renderTypes(s.by_type);
     renderBars("top-passwords", s.top_passwords, true);
+    renderBars("top-brute-passwords", s.top_brute_passwords || [], true);
     renderBars("top-usernames", s.top_usernames, false);
     renderFeed(s.feed, first);
     renderAttackers(s.top_attackers);
     renderMap(s.geo);
     if (selectedIp && !first && s.latest_id !== latestSeen) loadProfile(selectedIp);
     latestSeen = s.latest_id;
-    fetch("/api/intel").then(r => r.ok ? r.json() : null).then(d => {
-      if (d) document.getElementById("intel-count").textContent = d.victims.length || "";
-    }).catch(() => {});
     dot.classList.remove("down");
     status.textContent = `Live · updated ${new Date().toLocaleTimeString([], { hour12: false })}`;
   } catch {

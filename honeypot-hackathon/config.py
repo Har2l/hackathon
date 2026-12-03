@@ -17,10 +17,6 @@ DASH_PORT = int(os.environ.get("DASH_PORT", "5001"))
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "events.db"))
 
-# Reports sent back by the bait payload (written by recv.py, shown on the
-# dashboard's "Victim intel" page).
-RECEIVED_LOG = os.environ.get("RECEIVED_LOG", os.path.join(BASE_DIR, "received.txt"))
-
 # Set a fixed SECRET_KEY in production so sessions survive restarts.
 SECRET_KEY = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
 
@@ -32,13 +28,15 @@ TRUST_X_FORWARDED_FOR = os.environ.get("TRUST_X_FORWARDED_FOR", "0") == "1"
 # Attacks that move the attacker into the decoy admin console.
 # Remove one from the list to give it its own fake response instead:
 #   sqli             -> fake MySQL error page
-#   path_traversal   -> fake /etc/passwd
+#   path_traversal   -> fake filesystem: ../ climbs into a passwords/ folder
 #   idor             -> the other customer's (fake) page / invoice
 #   brute_force      -> keeps answering "invalid password"
 #   cookie_tampering -> only logged
+# path_traversal is intentionally left OUT so ../ serves the fake passwords folder
+# (via responders.fake_file) instead of jumping straight to the admin console.
 # Example:  DECOY_ATTACKS=sqli,idor python run.py
 DECOY_ATTACKS = {a.strip() for a in os.environ.get(
-    "DECOY_ATTACKS", "brute_force,sqli,path_traversal,idor,cookie_tampering").split(",") if a.strip()}
+    "DECOY_ATTACKS", "brute_force,sqli,idor,cookie_tampering").split(",") if a.strip()}
 
 # Brute force detection
 BRUTE_FORCE_MAX_FAILURES = 5     # more than this many failures...

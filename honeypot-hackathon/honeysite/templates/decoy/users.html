@@ -1,23 +1,12 @@
 {% extends "decoy/base.html" %}
 {% block content %}
-<div class="admin-head">
-  <div>
-    <div class="crumbs">System</div>
-    <h1>Admin users</h1>
-    <p>People with access to this console.</p>
-  </div>
-</div>
+<h1>Admin users</h1>
 {% if created %}<div class="alert ok">User "{{ created }}" created successfully.</div>{% endif %}
 <section class="card">
   <table>
-    <tr><th>Username</th><th>Role</th><th>MFA</th><th>Last login</th></tr>
+    <tr><th>Username</th><th>Role</th><th>Last login</th></tr>
     {% for u in users %}
-    <tr>
-      <td><span class="cust"><span class="avatar">{{ u.username[:1]|upper }}</span><span class="mono">{{ u.username }}</span></span></td>
-      <td><span class="pill {{ 'red' if u.role == 'Super admin' else 'gray' }}">{{ u.role }}</span></td>
-      <td><span class="pill green">Enabled</span></td>
-      <td class="muted">{{ u.last_login }}</td>
-    </tr>
+    <tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.last_login }}</td></tr>
     {% endfor %}
   </table>
 </section>

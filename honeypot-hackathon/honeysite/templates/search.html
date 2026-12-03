@@ -1,26 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Help center | {{ company }}{% endblock %}
 {% block content %}
-<section class="help-hero">
-  <h1>How can we help?</h1>
-  <p>Search our guides on claims, policies, billing and more.</p>
-  <form class="search" method="get" action="{{ url_for('site.search') }}">
-    <input name="q" value="{{ q }}" placeholder="Search articles, e.g. claim">
-    <button type="submit">Search</button>
-  </form>
-</section>
-
+<h1>Help center</h1>
+<form class="search" method="get" action="{{ url_for('site.search') }}">
+  <input name="q" value="{{ q }}" placeholder="Search articles, e.g. claim">
+  <button type="submit">Search</button>
+</form>
 {% if q %}
-  <p class="muted">{{ results|length }} result(s) for "<b>{{ q }}</b>"</p>
+  <p class="muted">{{ results|length }} result(s) for "{{ q }}"</p>
   <ul class="results">
-    {% for r in results %}<li><a href="#">{{ r }} <span class="muted">→</span></a></li>{% endfor %}
+    {% for r in results %}<li><a href="#">{{ r }}</a></li>{% endfor %}
   </ul>
-{% else %}
-  <div class="topics">
-    <div class="topic"><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6"/></svg></div><b>Claims</b><span class="muted small">File, track and settle a claim</span></div>
-    <div class="topic"><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg></div><b>Policies</b><span class="muted small">Coverage, renewals and changes</span></div>
-    <div class="topic"><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><b>Billing</b><span class="muted small">Invoices, payments and refunds</span></div>
-    <div class="topic"><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><b>Account &amp; security</b><span class="muted small">Login, password and privacy</span></div>
-  </div>
 {% endif %}
 {% endblock %}

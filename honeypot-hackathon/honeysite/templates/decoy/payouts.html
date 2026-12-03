@@ -1,42 +1,25 @@
 {% extends "decoy/base.html" %}
 {% block content %}
-<div class="admin-head">
-  <div>
-    <div class="crumbs">Operations</div>
-    <h1>Payouts &amp; fund transfers</h1>
-    <p>Disburse claim settlements or refunds to external accounts.</p>
-  </div>
-</div>
+<h1>Payouts &amp; fund transfers</h1>
 
 {% if submitted %}
 <div class="alert ok">
-  <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-  <span>Transfer of <b>{{ submitted.amount or "—" }}</b> scheduled. Reference
-  <b>TRF-{{ "%08d"|format(range(10000000)|random) }}</b> &middot; status: <b>pending approval</b>.</span>
+  Transfer of <b>{{ submitted.amount or "—" }}</b> scheduled. Reference
+  <b>TRF-{{ "%08d"|format(range(10000000)|random) }}</b> &middot; status: <b>pending approval</b>.
 </div>
 {% endif %}
 
 <div class="stats">
-  <div class="stat">
-    <div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg></div>
-    <span>Settlement account (ILS)</span><b>{{ stats.revenue }}</b>
-  </div>
-  <div class="stat">
-    <div class="ic green"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
-    <span>Available to disburse (ILS)</span><b>{{ stats.payouts_pending }}</b>
-  </div>
-  <div class="stat">
-    <div class="ic amber"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
-    <span>Approval</span><b>Super admin</b>
-  </div>
+  <div class="stat"><span>Settlement account (ILS)</span><b>{{ stats.revenue }}</b></div>
+  <div class="stat"><span>Available to disburse (ILS)</span><b>{{ stats.payouts_pending }}</b></div>
+  <div class="stat"><span>Approval</span><b>Super admin</b></div>
 </div>
 
 <section class="card">
   <div class="card-head">
     <h2>New manual payout</h2>
-    <span class="pill">Dual approval bypassed</span>
   </div>
-  <p class="muted" style="margin:8px 0 0">Super-admin rights bypass the dual-approval hold. Transfers above ILS 100,000 settle next business day.</p>
+  <p class="muted">Disburse claim settlements or refunds to an external account. Super-admin rights bypass the dual-approval hold.</p>
   <form method="post" class="payout-form">
     <div class="form-row">
       <label>Amount (ILS)

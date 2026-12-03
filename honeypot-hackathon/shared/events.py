@@ -13,7 +13,7 @@ import config
 ATTACK_TYPES = ("brute_force", "sqli", "path_traversal", "idor", "cookie_tampering")
 
 # Everything else we log
-OTHER_TYPES = ("login_failed", "login_success", "decoy_action", "beacon")
+OTHER_TYPES = ("login_failed", "login_success", "decoy_action")
 
 SEVERITY = {
     "login_failed": "info",
@@ -24,7 +24,6 @@ SEVERITY = {
     "idor": "high",
     "cookie_tampering": "high",
     "decoy_action": "critical",   # attacker is inside the decoy
-    "beacon": "critical",         # bait file phoned home (recv.py)
 }
 
 SCHEMA = """

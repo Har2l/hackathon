@@ -1,53 +1,25 @@
 {% extends "decoy/base.html" %}
 {% block content %}
-<div class="admin-head">
-  <div>
-    <div class="crumbs">Operations</div>
-    <h1>Overview</h1>
-    <p>Good morning, admin. Here's what's happening today.</p>
-  </div>
-  <a class="btn ghost" href="{{ url_for('decoy.export_customers') }}">
-    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
-    Export all (CSV)
-  </a>
-</div>
-
+<h1>Overview</h1>
 <div class="stats">
-  <div class="stat">
-    <div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6"/></svg></div>
-    <span>Active customers</span><b>{{ "{:,}".format(stats.customers) }}</b><span class="trend">▲ 2.4% this month</span>
-  </div>
-  <div class="stat">
-    <div class="ic green"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div>
-    <span>Monthly premiums (ILS)</span><b>{{ stats.revenue }}</b><span class="trend">▲ 5.1% vs. last month</span>
-  </div>
-  <div class="stat">
-    <div class="ic amber"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div>
-    <span>Open claims</span><b>{{ stats.claims }}</b><span class="muted small">9 need review</span>
-  </div>
-  <div class="stat">
-    <div class="ic red"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
-    <span>Payouts awaiting approval (ILS)</span><b>{{ stats.payouts_pending }}</b><span class="muted small">1 batch pending</span>
-  </div>
+  <div class="stat"><span>Active customers</span><b>{{ "{:,}".format(stats.customers) }}</b></div>
+  <div class="stat"><span>Monthly premiums (ILS)</span><b>{{ stats.revenue }}</b></div>
+  <div class="stat"><span>Open claims</span><b>{{ stats.claims }}</b></div>
+  <div class="stat"><span>Payouts awaiting approval (ILS)</span><b>{{ stats.payouts_pending }}</b></div>
 </div>
-
-<div class="callout">
-  <div class="ci">
-    <div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-    <span>1 payout batch of <b>ILS {{ stats.payouts_pending }}</b> is awaiting super-admin approval.</span>
-  </div>
+<div class="alert ok" style="display:flex;justify-content:space-between;align-items:center">
+  <span>1 payout batch of <b>ILS {{ stats.payouts_pending }}</b> is awaiting super-admin approval.</span>
   <a class="btn" href="{{ url_for('decoy.payouts') }}">Review payouts</a>
 </div>
-
 <section class="card">
   <div class="card-head">
     <h2>Recent customers</h2>
-    <a href="{{ url_for('decoy.customers') }}" class="small">View all →</a>
+    <a class="btn" href="{{ url_for('decoy.export_customers') }}">Export all (CSV)</a>
   </div>
   <table>
     <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th></tr>
     {% for c in customers %}
-    <tr><td class="mono">{{ c.id }}</td><td><span class="cust"><span class="avatar">{{ c.name[:1] }}</span>{{ c.name }}</span></td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.city }}</td></tr>
+    <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td><td>{{ c.city }}</td></tr>
     {% endfor %}
   </table>
 </section>
